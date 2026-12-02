@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>claushell : pas une commande ? Claude répond</title>
+  <meta name="description" content="Tapez une question dans votre terminal. Si ce n'est pas une commande, Claude répond au lieu de « commande introuvable ». Un seul fichier bash, qui utilise votre compte Claude Code.">
+  <link rel="canonical" href="https://altstud.io/claushell/fr.html">
+  <link rel="alternate" hreflang="en" href="https://altstud.io/claushell/">
+  <link rel="alternate" hreflang="fr" href="https://altstud.io/claushell/fr.html">
+  <meta property="og:title" content="claushell : pas une commande ? Claude répond">
+  <meta property="og:description" content="Tapez une question dans votre terminal. Si ce n'est pas une commande, Claude répond au lieu de « commande introuvable ».">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://altstud.io/claushell/fr.html">
+  <meta name="theme-color" content="#17110a">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#install">Aller à l'installation</a>
+
+  <header class="top">
+    <a href="fr.html" class="logo">claushell<span class="cursor" aria-hidden="true"></span></a>
+    <nav aria-label="Rubriques">
+      <a href="#install">Installer</a>
+      <a href="#usage">Utiliser</a>
+      <a href="#settings">Réglages</a>
+      <a href="#know">Ce qui part</a>
+      <a class="lang" href="./" lang="en" hreflang="en">English</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>
+        <span class="dead">commande introuvable</span>
+        <span class="alive">Claude répond.</span>
+      </h1>
+      <p class="lede">Tapez une question dans votre terminal. Si le premier mot n'est pas une commande, la ligne part chez Claude au lieu d'échouer. Les vraies commandes ne voient aucune différence.</p>
+
+      <div class="term" id="demo">
+        <div class="term-bar" aria-hidden="true"><span>bash</span><span>~</span></div>
+        <div class="term-body" id="screen" role="group" aria-label="Exemple de session">
+<div class="l"><span class="ps">$</span> pwd</div>
+<div class="l out">/home/me</div>
+<div class="l"><span class="ps">$</span> comment voir les ports ouverts</div>
+<div class="l ans">ss -tulnp</div>
+<div class="l"><span class="ps">$</span> htop</div>
+<div class="l ans">htop n'est pas installé :  sudo dnf install htop</div>
+<div class="l"><span class="ps">$</span> gti status</div>
+<div class="l ans">Vouliez-vous dire : git status</div>
+        </div>
+      </div>
+      <div class="tries" id="tries" hidden>
+        <span id="tries-label">Tapez-en une pour moi :</span>
+      </div>
+      <p class="legend">Exemple de session. En <span class="k-you">ambre</span>, vous et votre shell ; en <span class="k-claude">turquoise</span>, Claude. Il répond dans la langue de la ligne.</p>
+    </section>
+
+    <section id="install" class="sec">
+      <h2>Installer</h2>
+      <div class="body">
+        <div class="cmd">
+          <code id="install-cmd">curl -fsSL https://altstud.io/claushell/install.sh | bash</code>
+          <button type="button" class="copy" data-copy="install-cmd" data-done="Copié" data-fail="Sélectionné">Copier</button>
+        </div>
+        <p>Ouvrez ensuite un nouveau terminal. L'installateur copie un fichier dans <code>~/.config/claushell/</code> et ajoute une ligne à <code>~/.bashrc</code> et <code>~/.zshrc</code>. Rien d'autre.</p>
+        <p>À lire avant de lancer : <a href="install.sh">install.sh</a> fait 45 lignes, <a href="claushell.sh">claushell.sh</a> contient tout l'outil en 141 lignes.</p>
+
+        <h3>Il vous faut</h3>
+        <ul>
+          <li><a href="https://claude.com/claude-code">Claude Code</a> installé et connecté, avec <code>claude</code> dans votre <code>PATH</code>. claushell utilise ce compte : aucune clé API à configurer.</li>
+          <li>bash 4 ou plus récent.</li>
+        </ul>
+        <p class="status">Testé avec bash 5.3 sur Fedora 43. Le crochet zsh est écrit mais pas encore testé, macOS non plus (son bash d'origine, le 3.2, n'a pas ce crochet : il y faudrait zsh).</p>
+
+        <h3>Désinstaller</h3>
+        <div class="cmd">
+          <code id="uninstall-cmd">curl -fsSL https://altstud.io/claushell/uninstall.sh | bash</code>
+          <button type="button" class="copy" data-copy="uninstall-cmd" data-done="Copié" data-fail="Sélectionné">Copier</button>
+        </div>
+        <p>Retire cette ligne et le dossier. <a href="uninstall.sh">uninstall.sh</a> fait 14 lignes.</p>
+      </div>
+    </section>
+
+    <section id="usage" class="sec">
+      <h2>Utiliser</h2>
+      <div class="body">
+        <dl class="ways">
+          <dt>Tapez, c'est tout</dt>
+          <dd>Toute ligne dont le premier mot n'est pas une commande part chez Claude. Il détermine lequel de ces trois cas se présente : une question, une vraie commande qui n'est pas installée (vous recevez la ligne d'installation pour votre gestionnaire de paquets) ou une faute de frappe (vous recevez la commande corrigée).</dd>
+          <dt><kbd>Alt</kbd>+<kbd>Entrée</kbd></dt>
+          <dd>Envoie la ligne telle quelle. À utiliser quand elle contient des caractères que le shell interpréterait d'abord (<code>'</code> <code>?</code> <code>*</code> <code>|</code> <code>&gt;</code>), ou qu'elle commence par un vrai nom de commande comme <code>find</code>, <code>time</code> ou <code>who</code>.</dd>
+          <dt><code>claushell &lt;question&gt;</code></dt>
+          <dd>Fonctionne partout, y compris dans un script.</dd>
+        </dl>
+        <p>L'outil se branche sur le crochet <code>command_not_found_handle</code> du shell et passe la ligne à <code>claude -p</code>, avec votre système, votre gestionnaire de paquets et le dossier courant. Claude ne modifie jamais la machine : il vous donne la commande à lancer.</p>
+      </div>
+    </section>
+
+    <section id="settings" class="sec">
+      <h2>Réglages</h2>
+      <div class="body">
+        <p>Dans <code>~/.config/claushell/config</code>. Tout ce qui envoie plus ou fait plus est désactivé tant que vous ne l'activez pas.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Tableau des réglages">
+          <table>
+            <thead>
+              <tr><th scope="col">Variable</th><th scope="col">Défaut</th><th scope="col">Effet</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row"><code>CLAUSHELL_MODEL</code></th><td><code>haiku</code></td><td>Modèle passé à <code>claude</code>.</td></tr>
+              <tr><th scope="row"><code>CLAUSHELL_HISTORY</code></th><td><code>0</code></td><td>Nombre de vos dernières commandes envoyées en contexte, pour que « fais pareil pour /home » fonctionne.</td></tr>
+              <tr><th scope="row"><code>CLAUSHELL_EXEC</code></th><td><code>0</code></td><td><code>1</code> : Claude lance des commandes de lecture et donne le résultat, en expliquant chaque commande.</td></tr>
+              <tr><th scope="row"><code>CLAUSHELL_ALLOW</code></th><td>vide</td><td>Commandes autorisées en plus quand <code>CLAUSHELL_EXEC=1</code>, séparées par des virgules : <code>"cat,grep,docker ps"</code>.</td></tr>
+              <tr><th scope="row"><code>CLAUSHELL_MIN_WORDS</code></th><td><code>1</code></td><td><code>2</code> garde l'erreur immédiate pour une faute de frappe d'un seul mot.</td></tr>
+              <tr><th scope="row"><code>CLAUSHELL_LANG</code></th><td>auto</td><td>Force la langue de réponse. Par défaut, Claude répond dans la langue de la ligne.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="know" class="sec">
+      <h2>Ce qui part</h2>
+      <div class="body">
+        <ul class="warn">
+          <li><strong>Toute ligne qui n'est pas une commande est envoyée à Anthropic</strong>, fautes de frappe comprises, et consomme votre quota Claude Code. Une faute de frappe prend quelques secondes au lieu d'échouer tout de suite. <code>CLAUSHELL_MIN_WORDS=2</code> limite cet effet.</li>
+          <li><strong><code>CLAUSHELL_HISTORY</code> envoie vos commandes récentes.</strong> Si l'une d'elles contient un mot de passe ou un jeton en clair, il part avec. Désactivé par défaut.</li>
+          <li><strong><code>CLAUSHELL_EXEC=1</code> est conçu pour la lecture seule.</strong> Claude ne reçoit que l'outil Bash, limité à une liste fixe (<code>df</code>, <code>du</code>, <code>ls</code>, <code>ps</code>, <code>ss</code>, <code>ip</code>, <code>free</code>, <code>git status</code> et du même genre). <code>find</code> en est exclu à cause de <code>-delete</code> et <code>-exec</code>. <code>cat</code> et <code>grep</code> aussi, sauf si vous les ajoutez, car ils peuvent lire tous les fichiers auxquels vous avez accès. Les règles d'autorisation déjà présentes dans vos propres réglages Claude Code s'y ajoutent.</li>
+          <li><strong>Dans un dossier qui contient un <code>CLAUDE.md</code>, Claude Code le charge.</strong> Les réponses connaissent votre projet, et coûtent un peu plus.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>claushell est un projet non officiel, sans lien avec Anthropic. Licence MIT.</p>
+    <p>Titres composés en <a href="assets/DepartureMono-LICENSE.txt">Departure Mono</a>, de Helena Zhang.</p>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

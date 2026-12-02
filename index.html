@@ -6,6 +6,8 @@
   <title>claushell: not a command? Claude answers</title>
   <meta name="description" content="Type a question at your shell prompt. If it is not a command, Claude answers instead of 'command not found'. One bash file, uses your Claude Code account.">
   <link rel="canonical" href="https://altstud.io/claushell/">
+  <link rel="alternate" hreflang="en" href="https://altstud.io/claushell/">
+  <link rel="alternate" hreflang="fr" href="https://altstud.io/claushell/fr.html">
   <meta property="og:title" content="claushell: not a command? Claude answers">
   <meta property="og:description" content="Type a question at your shell prompt. If it is not a command, Claude answers instead of 'command not found'.">
   <meta property="og:type" content="website">
@@ -25,6 +27,7 @@
       <a href="#usage">Usage</a>
       <a href="#settings">Settings</a>
       <a href="#know">What it sends</a>
+      <a class="lang" href="fr.html" lang="fr" hreflang="fr">Français</a>
     </nav>
   </header>
 
@@ -51,10 +54,6 @@
       </div>
       <div class="tries" id="tries" hidden>
         <span id="tries-label">Type one for me:</span>
-        <button type="button" data-case="0">pwd</button>
-        <button type="button" data-case="1">how do I see open ports</button>
-        <button type="button" data-case="2">htop</button>
-        <button type="button" data-case="3">gti status</button>
       </div>
       <p class="legend">Example session. <span class="k-you">Amber</span> is you and your shell, <span class="k-claude">teal</span> is Claude.</p>
     </section>
@@ -64,7 +63,7 @@
       <div class="body">
         <div class="cmd">
           <code id="install-cmd">curl -fsSL https://altstud.io/claushell/install.sh | bash</code>
-          <button type="button" class="copy" data-copy="install-cmd">Copy</button>
+          <button type="button" class="copy" data-copy="install-cmd" data-done="Copied" data-fail="Select it">Copy</button>
         </div>
         <p>Then open a new terminal. The installer copies one file to <code>~/.config/claushell/</code> and adds one line to <code>~/.bashrc</code> and <code>~/.zshrc</code>. Nothing else.</p>
         <p>Read before you pipe: <a href="install.sh">install.sh</a> is 45 lines, <a href="claushell.sh">claushell.sh</a> is the whole tool in 141.</p>
@@ -79,7 +78,7 @@
         <h3>Remove it</h3>
         <div class="cmd">
           <code id="uninstall-cmd">curl -fsSL https://altstud.io/claushell/uninstall.sh | bash</code>
-          <button type="button" class="copy" data-copy="uninstall-cmd">Copy</button>
+          <button type="button" class="copy" data-copy="uninstall-cmd" data-done="Copied" data-fail="Select it">Copy</button>
         </div>
         <p>Removes that one line and the directory. <a href="uninstall.sh">uninstall.sh</a> is 14 lines.</p>
       </div>

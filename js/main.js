@@ -3,17 +3,24 @@
 (function () {
   'use strict';
 
-  var CASES = [
-    { cmd: 'pwd', kind: 'out', out: ['/home/me'] },
-    { cmd: 'how do I see open ports', kind: 'ans', out: ['ss -tulnp'] },
-    { cmd: 'htop', kind: 'ans', out: ['htop is not installed:  sudo dnf install htop'] },
-    { cmd: 'gti status', kind: 'ans', out: ['Did you mean: git status'] }
-  ];
-
   var screen = document.getElementById('screen');
   var tries = document.getElementById('tries');
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var busy = false;
+
+  // The example session is written in the page (in its language): read the cases from it.
+  var CASES = [];
+  if (screen) {
+    Array.prototype.forEach.call(screen.querySelectorAll('.l'), function (el) {
+      if (el.querySelector('.ps')) {
+        CASES.push({ cmd: el.textContent.replace(/^\s*\$\s*/, ''), kind: 'out', out: [] });
+      } else if (CASES.length) {
+        var c = CASES[CASES.length - 1];
+        c.kind = el.classList.contains('ans') ? 'ans' : 'out';
+        c.out.push(el.textContent);
+      }
+    });
+  }
 
   function sleep(ms) {
     return new Promise(function (resolve) { setTimeout(resolve, still ? 0 : ms); });
@@ -78,6 +85,13 @@
   }
 
   if (screen && tries) {
+    CASES.forEach(function (c, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.case = i;
+      b.textContent = c.cmd;
+      tries.appendChild(b);
+    });
     tries.hidden = false;
     tries.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-case]');
@@ -105,20 +119,21 @@
   }
 
   Array.prototype.forEach.call(document.querySelectorAll('.copy'), function (btn) {
+    var label = btn.textContent;
     btn.addEventListener('click', function () {
       var src = document.getElementById(btn.dataset.copy);
       if (!src) return;
       copyText(src.textContent.trim()).then(function () {
-        btn.textContent = 'Copied';
+        btn.textContent = btn.dataset.done || 'Copied';
       }, function () {
-        btn.textContent = 'Select it';
+        btn.textContent = btn.dataset.fail || 'Select it';
         var range = document.createRange();
         range.selectNodeContents(src);
         var sel = window.getSelection();
         sel.removeAllRanges();
         sel.addRange(range);
       });
-      setTimeout(function () { btn.textContent = 'Copy'; }, 1800);
+      setTimeout(function () { btn.textContent = label; }, 1800);
     });
   });
 })();
